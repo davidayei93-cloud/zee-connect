@@ -1,0 +1,630 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Core authenticated user account record with private PII and role assignment.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "role": { "type": "string", "enum": ["talent", "organisation", "mentor", "admin"] },
+        "onboardingCompleted": { "type": "boolean" },
+        "accountStatus": { "type": "string", "enum": ["active", "suspended"] },
+        "emailNotifications": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "onboardingCompleted", "accountStatus", "createdAt", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Server-trusted administrator allowlist document keyed by UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "grantedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "TalentProfile": {
+      "title": "TalentProfile",
+      "description": "Talent professional profile including education, skills, CV metadata, and career preferences.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "fullName": { "type": "string", "maxLength": 120 },
+        "headline": { "type": "string", "maxLength": 160 },
+        "country": { "type": "string", "maxLength": 80 },
+        "location": { "type": "string", "maxLength": 120 },
+        "bio": { "type": "string", "maxLength": 1500 },
+        "experienceLevel": { "type": "string", "enum": ["student", "graduate", "entry", "mid", "career_switcher"] },
+        "remotePreference": { "type": "string", "enum": ["remote", "hybrid", "onsite", "flexible"] },
+        "interests": { "type": "array" },
+        "skills": { "type": "array" },
+        "preferredOpportunityTypes": { "type": "array" },
+        "education": { "type": "array" },
+        "experience": { "type": "array" },
+        "portfolioLinks": { "type": "array" },
+        "cvUrl": { "type": "string", "maxLength": 600 },
+        "cvFileName": { "type": "string", "maxLength": 200 },
+        "isDemo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "fullName", "country", "location", "experienceLevel", "createdAt", "updatedAt"]
+    },
+    "Organisation": {
+      "title": "Organisation",
+      "description": "Registered company, startup, NGO, or institution profile.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "ownerId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 140 },
+        "orgType": { "type": "string", "enum": ["Private Company", "Startup", "NGO", "Educational Institution", "Government Institution", "Professional Organisation", "Other"] },
+        "industry": { "type": "string", "maxLength": 100 },
+        "website": { "type": "string", "maxLength": 300 },
+        "officialEmail": { "type": "string", "format": "email", "maxLength": 200 },
+        "country": { "type": "string", "maxLength": 80 },
+        "location": { "type": "string", "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 2500 },
+        "verificationStatus": { "type": "string", "enum": ["not_submitted", "pending_review", "approved", "rejected", "suspended"] },
+        "verificationNote": { "type": "string", "maxLength": 500 },
+        "isDemo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "orgType", "industry", "officialEmail", "country", "description", "verificationStatus", "createdAt", "updatedAt"]
+    },
+    "OrganisationMember": {
+      "title": "OrganisationMember",
+      "description": "Authorised member or invitee belonging to an organisation.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "organisationId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "ownerId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "fullName": { "type": "string", "maxLength": 120 },
+        "memberRole": { "type": "string", "enum": ["owner", "recruiter", "supervisor"] },
+        "status": { "type": "string", "enum": ["active", "invited", "revoked"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["organisationId", "email", "memberRole", "status", "createdAt", "updatedAt"]
+    },
+    "MentorProfile": {
+      "title": "MentorProfile",
+      "description": "Independent mentor public credentials, expertise, and verification status.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "fullName": { "type": "string", "maxLength": 120 },
+        "professionalTitle": { "type": "string", "maxLength": 140 },
+        "organisationName": { "type": "string", "maxLength": 140 },
+        "country": { "type": "string", "maxLength": 80 },
+        "yearsExperience": { "type": "number" },
+        "bio": { "type": "string", "maxLength": 2000 },
+        "expertise": { "type": "array" },
+        "categories": { "type": "array" },
+        "portfolioLinks": { "type": "array" },
+        "credentialsSummary": { "type": "string", "maxLength": 1000 },
+        "availability": { "type": "string", "maxLength": 120 },
+        "feeInfo": { "type": "string", "maxLength": 120 },
+        "avatarUrl": { "type": "string", "maxLength": 600 },
+        "verificationStatus": { "type": "string", "enum": ["not_submitted", "pending_review", "approved", "rejected", "suspended"] },
+        "verificationNote": { "type": "string", "maxLength": 500 },
+        "isDemo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "fullName", "professionalTitle", "yearsExperience", "bio", "verificationStatus", "createdAt", "updatedAt"]
+    },
+    "VerificationSubmission": {
+      "title": "VerificationSubmission",
+      "description": "Document and credential submission for organisation or mentor verification review.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "targetType": { "type": "string", "enum": ["organisation", "mentor"] },
+        "targetId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "submittedBy": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "targetName": { "type": "string", "maxLength": 140 },
+        "registrationNumber": { "type": "string", "maxLength": 120 },
+        "documentUrl": { "type": "string", "maxLength": 600 },
+        "documentName": { "type": "string", "maxLength": 200 },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["pending_review", "approved", "rejected"] },
+        "reviewedBy": { "type": "string", "maxLength": 128 },
+        "reviewNotes": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["targetType", "targetId", "submittedBy", "targetName", "status", "createdAt", "updatedAt"]
+    },
+    "Opportunity": {
+      "title": "Opportunity",
+      "description": "Marketplace listing for jobs, internships, apprenticeships, mentorship, volunteering, or projects.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "publisherType": { "type": "string", "enum": ["organisation", "mentor"] },
+        "organisationId": { "type": "string", "maxLength": 128 },
+        "organisationName": { "type": "string", "maxLength": 140 },
+        "organisationVerified": { "type": "boolean" },
+        "publisherId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 160 },
+        "category": { "type": "string", "enum": ["Job", "Internship", "Apprenticeship", "Mentorship Programme", "Volunteering", "Project-Based Experience"] },
+        "industry": { "type": "string", "maxLength": 100 },
+        "country": { "type": "string", "maxLength": 80 },
+        "location": { "type": "string", "maxLength": 120 },
+        "workArrangement": { "type": "string", "enum": ["Remote", "Hybrid", "Onsite"] },
+        "isPaid": { "type": "boolean" },
+        "compensation": { "type": "string", "maxLength": 120 },
+        "experienceLevel": { "type": "string", "enum": ["Student / Entry", "Graduate", "Associate", "Intermediate", "All Levels"] },
+        "duration": { "type": "string", "maxLength": 80 },
+        "workingHours": { "type": "string", "maxLength": 80 },
+        "deadline": { "type": "string", "maxLength": 40 },
+        "shortDescription": { "type": "string", "maxLength": 320 },
+        "fullDescription": { "type": "string", "maxLength": 4000 },
+        "responsibilities": { "type": "array" },
+        "requirements": { "type": "array" },
+        "requiredSkills": { "type": "array" },
+        "benefits": { "type": "array" },
+        "status": { "type": "string", "enum": ["published", "closed", "flagged", "removed"] },
+        "isDemo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["publisherType", "publisherId", "organisationName", "title", "category", "industry", "country", "location", "workArrangement", "isPaid", "compensation", "experienceLevel", "deadline", "shortDescription", "fullDescription", "status", "createdAt", "updatedAt"]
+    },
+    "Application": {
+      "title": "Application",
+      "description": "Talent application submitted for a specific opportunity.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "opportunityId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "opportunityTitle": { "type": "string", "maxLength": 160 },
+        "opportunityCategory": { "type": "string", "maxLength": 80 },
+        "organisationId": { "type": "string", "maxLength": 128 },
+        "organisationName": { "type": "string", "maxLength": 140 },
+        "publisherId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "applicantId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "applicantName": { "type": "string", "maxLength": 120 },
+        "applicantEmail": { "type": "string", "format": "email", "maxLength": 200 },
+        "message": { "type": "string", "maxLength": 2500 },
+        "cvUrl": { "type": "string", "maxLength": 600 },
+        "cvFileName": { "type": "string", "maxLength": 200 },
+        "supportingDocUrl": { "type": "string", "maxLength": 600 },
+        "supportingDocName": { "type": "string", "maxLength": 200 },
+        "status": { "type": "string", "enum": ["submitted", "under_review", "shortlisted", "interview", "accepted", "rejected", "withdrawn"] },
+        "privateNotes": { "type": "string", "maxLength": 1500 },
+        "isDemo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["opportunityId", "opportunityTitle", "organisationName", "publisherId", "applicantId", "applicantName", "message", "status", "createdAt", "updatedAt"]
+    },
+    "SavedOpportunity": {
+      "title": "SavedOpportunity",
+      "description": "Bookmarked opportunity belonging to a talent user.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "userId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "opportunityId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "opportunityTitle": { "type": "string", "maxLength": 160 },
+        "organisationName": { "type": "string", "maxLength": 140 },
+        "category": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "opportunityId", "opportunityTitle", "createdAt"]
+    },
+    "MentorshipProgramme": {
+      "title": "MentorshipProgramme",
+      "description": "Structured mentorship programme published by a verified independent mentor.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "mentorId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "mentorName": { "type": "string", "maxLength": 120 },
+        "mentorTitle": { "type": "string", "maxLength": 140 },
+        "mentorVerified": { "type": "boolean" },
+        "title": { "type": "string", "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 2500 },
+        "expertiseArea": { "type": "string", "maxLength": 120 },
+        "duration": { "type": "string", "maxLength": 80 },
+        "format": { "type": "string", "enum": ["Individual", "Group"] },
+        "capacity": { "type": "number" },
+        "meetingFrequency": { "type": "string", "maxLength": 100 },
+        "isPaid": { "type": "boolean" },
+        "feeDescription": { "type": "string", "maxLength": 120 },
+        "requirements": { "type": "string", "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["active", "paused", "closed"] },
+        "isDemo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["mentorId", "mentorName", "title", "description", "expertiseArea", "duration", "format", "capacity", "meetingFrequency", "isPaid", "status", "createdAt", "updatedAt"]
+    },
+    "MentorshipRequest": {
+      "title": "MentorshipRequest",
+      "description": "Talent request to join a mentorship programme.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "programmeId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "programmeTitle": { "type": "string", "maxLength": 160 },
+        "mentorId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "mentorName": { "type": "string", "maxLength": 120 },
+        "talentId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "talentName": { "type": "string", "maxLength": 120 },
+        "learningGoals": { "type": "string", "maxLength": 1500 },
+        "status": { "type": "string", "enum": ["pending", "accepted", "declined", "completed"] },
+        "feedback": { "type": "string", "maxLength": 1500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["programmeId", "programmeTitle", "mentorId", "mentorName", "talentId", "talentName", "learningGoals", "status", "createdAt", "updatedAt"]
+    },
+    "MentorshipSession": {
+      "title": "MentorshipSession",
+      "description": "Scheduled mentorship session and notes between mentor and mentee.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "requestId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "programmeId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "mentorId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "talentId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "talentName": { "type": "string", "maxLength": 120 },
+        "topic": { "type": "string", "maxLength": 200 },
+        "scheduledDate": { "type": "string", "maxLength": 60 },
+        "meetingNote": { "type": "string", "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["scheduled", "completed", "cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["requestId", "mentorId", "talentId", "topic", "scheduledDate", "status", "createdAt", "updatedAt"]
+    },
+    "InternshipProgramme": {
+      "title": "InternshipProgramme",
+      "description": "Structured internship programme created by a verified organisation.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "organisationId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "organisationName": { "type": "string", "maxLength": 140 },
+        "ownerId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "supervisorId": { "type": "string", "maxLength": 128 },
+        "supervisorName": { "type": "string", "maxLength": 120 },
+        "title": { "type": "string", "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 2500 },
+        "category": { "type": "string", "maxLength": 80 },
+        "startDate": { "type": "string", "maxLength": 40 },
+        "expectedEndDate": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["active", "completed", "archived"] },
+        "isDemo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["organisationId", "organisationName", "ownerId", "supervisorName", "title", "startDate", "expectedEndDate", "status", "createdAt", "updatedAt"]
+    },
+    "ProgrammeParticipant": {
+      "title": "ProgrammeParticipant",
+      "description": "Enrolled intern participant linked to an internship programme and supervisor.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "programmeId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "programmeTitle": { "type": "string", "maxLength": 160 },
+        "organisationId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "organisationName": { "type": "string", "maxLength": 140 },
+        "ownerId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "supervisorId": { "type": "string", "maxLength": 128 },
+        "supervisorName": { "type": "string", "maxLength": 120 },
+        "talentId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "talentName": { "type": "string", "maxLength": 120 },
+        "applicationId": { "type": "string", "maxLength": 128 },
+        "startDate": { "type": "string", "maxLength": 40 },
+        "expectedEndDate": { "type": "string", "maxLength": 40 },
+        "completionDate": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["active", "completed", "withdrawn"] },
+        "progressPercent": { "type": "number" },
+        "certificateId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["programmeId", "programmeTitle", "organisationId", "organisationName", "ownerId", "talentId", "talentName", "startDate", "expectedEndDate", "status", "createdAt", "updatedAt"]
+    },
+    "InternshipTask": {
+      "title": "InternshipTask",
+      "description": "Assigned task inside an internship workspace.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "programmeId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "participantId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "organisationId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "ownerId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "talentId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "deadline": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["not_started", "in_progress", "submitted", "revision_requested", "completed"] },
+        "supervisorFeedback": { "type": "string", "maxLength": 1500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["programmeId", "participantId", "organisationId", "ownerId", "talentId", "title", "deadline", "status", "createdAt", "updatedAt"]
+    },
+    "TaskSubmission": {
+      "title": "TaskSubmission",
+      "description": "Intern work submission for an internship task.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "taskId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "programmeId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "ownerId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "talentId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "summary": { "type": "string", "maxLength": 2500 },
+        "workUrl": { "type": "string", "maxLength": 600 },
+        "attachmentName": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["taskId", "programmeId", "ownerId", "talentId", "summary", "createdAt"]
+    },
+    "Evaluation": {
+      "title": "Evaluation",
+      "description": "Supervisor or mentor final completion evaluation for a participant.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "targetType": { "type": "string", "enum": ["internship", "mentorship"] },
+        "programmeId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "participantRecordId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "evaluatorId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "evaluatorName": { "type": "string", "maxLength": 120 },
+        "talentId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "talentName": { "type": "string", "maxLength": 120 },
+        "rating": { "type": "number" },
+        "competencies": { "type": "array" },
+        "summary": { "type": "string", "maxLength": 2000 },
+        "approvedCompletion": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["targetType", "programmeId", "participantRecordId", "evaluatorId", "talentId", "rating", "summary", "approvedCompletion", "createdAt"]
+    },
+    "Certificate": {
+      "title": "Certificate",
+      "description": "Verifiable completion certificate issued by an authorised organisation or mentor.",
+      "type": "object",
+      "properties": {
+        "certificateId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "participantId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "participantName": { "type": "string", "maxLength": 120 },
+        "issuerId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "issuerName": { "type": "string", "maxLength": 140 },
+        "issuerType": { "type": "string", "enum": ["organisation", "mentor"] },
+        "programmeId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "programmeTitle": { "type": "string", "maxLength": 160 },
+        "programmeCategory": { "type": "string", "maxLength": 80 },
+        "startDate": { "type": "string", "maxLength": 40 },
+        "completionDate": { "type": "string", "maxLength": 40 },
+        "issuedAt": { "type": "string", "maxLength": 40 },
+        "verificationUrl": { "type": "string", "maxLength": 300 },
+        "status": { "type": "string", "enum": ["valid", "revoked"] },
+        "revokedReason": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["certificateId", "participantId", "participantName", "issuerId", "issuerName", "issuerType", "programmeTitle", "programmeCategory", "startDate", "completionDate", "issuedAt", "status", "createdAt", "updatedAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "In-app notification addressed to a specific user.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "userId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "type": { "type": "string", "maxLength": 60 },
+        "title": { "type": "string", "maxLength": 160 },
+        "body": { "type": "string", "maxLength": 500 },
+        "link": { "type": "string", "maxLength": 200 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "type", "title", "body", "read", "createdAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "Two-party direct conversation thread between platform participants.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "participantIds": { "type": "array" },
+        "participantNames": { "type": "object" },
+        "subject": { "type": "string", "maxLength": 160 },
+        "lastMessage": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["participantIds", "subject", "createdAt", "updatedAt"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "Individual message sent within a conversation.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "conversationId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "participantIds": { "type": "array" },
+        "senderId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "senderName": { "type": "string", "maxLength": 120 },
+        "body": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["conversationId", "senderId", "senderName", "body", "createdAt"]
+    },
+    "Report": {
+      "title": "Report",
+      "description": "User moderation report flagging an opportunity or account.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "reporterId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "targetType": { "type": "string", "enum": ["opportunity", "organisation", "mentor", "user"] },
+        "targetId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "targetTitle": { "type": "string", "maxLength": 160 },
+        "reason": { "type": "string", "maxLength": 160 },
+        "details": { "type": "string", "maxLength": 1500 },
+        "status": { "type": "string", "enum": ["open", "reviewed", "resolved", "dismissed"] },
+        "resolutionNote": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reporterId", "targetType", "targetId", "reason", "status", "createdAt", "updatedAt"]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Verified participant review for an organisation or mentor.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "targetType": { "type": "string", "enum": ["organisation", "mentor"] },
+        "targetId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "authorId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "authorName": { "type": "string", "maxLength": 120 },
+        "rating": { "type": "number" },
+        "comment": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["targetType", "targetId", "authorId", "authorName", "rating", "comment", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable audit trail for verifications, certificate issuance/revocation, and moderation.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "actorId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "actorRole": { "type": "string", "maxLength": 40 },
+        "action": { "type": "string", "maxLength": 100 },
+        "targetType": { "type": "string", "maxLength": 60 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "summary": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorId", "actorRole", "action", "targetType", "targetId", "summary", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Private user account records keyed by Auth UID."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Server-trusted platform administrator allowlist."
+    },
+    "/talentProfiles/{userId}": {
+      "schema": { "$ref": "#/entities/TalentProfile" },
+      "description": "Talent professional profiles keyed by user UID."
+    },
+    "/organisations/{organisationId}": {
+      "schema": { "$ref": "#/entities/Organisation" },
+      "description": "Publicly discoverable verified organisation profiles and owner drafts."
+    },
+    "/organisationMembers/{memberId}": {
+      "schema": { "$ref": "#/entities/OrganisationMember" },
+      "description": "Organisation team members and pending invitations."
+    },
+    "/mentorProfiles/{mentorId}": {
+      "schema": { "$ref": "#/entities/MentorProfile" },
+      "description": "Independent mentor public profiles keyed by mentor UID."
+    },
+    "/verificationSubmissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/VerificationSubmission" },
+      "description": "Organisation and mentor verification document submissions."
+    },
+    "/opportunities/{opportunityId}": {
+      "schema": { "$ref": "#/entities/Opportunity" },
+      "description": "Marketplace opportunities published by verified organisations and verified mentors."
+    },
+    "/applications/{applicationId}": {
+      "schema": { "$ref": "#/entities/Application" },
+      "description": "Private talent applications for opportunities."
+    },
+    "/savedOpportunities/{savedId}": {
+      "schema": { "$ref": "#/entities/SavedOpportunity" },
+      "description": "Talent saved/bookmarked opportunities."
+    },
+    "/mentorshipProgrammes/{programmeId}": {
+      "schema": { "$ref": "#/entities/MentorshipProgramme" },
+      "description": "Published mentorship programmes."
+    },
+    "/mentorshipRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/MentorshipRequest" },
+      "description": "Mentorship requests between talents and mentors."
+    },
+    "/mentorshipSessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/MentorshipSession" },
+      "description": "Scheduled mentorship sessions."
+    },
+    "/internshipProgrammes/{programmeId}": {
+      "schema": { "$ref": "#/entities/InternshipProgramme" },
+      "description": "Active and completed internship programmes managed by verified organisations."
+    },
+    "/programmeParticipants/{participantId}": {
+      "schema": { "$ref": "#/entities/ProgrammeParticipant" },
+      "description": "Intern participants enrolled in internship programmes."
+    },
+    "/internshipTasks/{taskId}": {
+      "schema": { "$ref": "#/entities/InternshipTask" },
+      "description": "Tasks assigned inside internship workspaces."
+    },
+    "/taskSubmissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/TaskSubmission" },
+      "description": "Work submitted by interns for internship tasks."
+    },
+    "/evaluations/{evaluationId}": {
+      "schema": { "$ref": "#/entities/Evaluation" },
+      "description": "Completion evaluations submitted by supervisors or mentors."
+    },
+    "/certificates/{certificateId}": {
+      "schema": { "$ref": "#/entities/Certificate" },
+      "description": "Publicly verifiable experience and completion certificates."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "Private user notifications."
+    },
+    "/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "Direct messaging conversations."
+    },
+    "/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/Message" },
+      "description": "Messages belonging to a conversation."
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/Report" },
+      "description": "Content and account moderation reports."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/Review" },
+      "description": "Participant reviews for organisations and mentors."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable security and platform action audit logs."
+    }
+  }
+}

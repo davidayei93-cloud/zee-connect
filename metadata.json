@@ -1,0 +1,6 @@
+{
+  "name": "Zee Connect",
+  "description": "Connect. Experience. Advance. Global opportunity marketplace and professional development platform bridging education, experience, and employment.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
