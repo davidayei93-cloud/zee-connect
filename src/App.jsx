@@ -26,10 +26,16 @@ import AdminDashboard from './pages/dashboards/AdminDashboard';
 import InternshipWorkspacePage from './pages/InternshipWorkspacePage';
 
 export default function App() {
-  const routerBase =
+  const configuredBase =
     import.meta.env.BASE_URL && import.meta.env.BASE_URL !== '/'
       ? import.meta.env.BASE_URL.replace(/\/$/, '')
-      : '/';
+      : '';
+  const routerBase =
+    configuredBase &&
+    typeof window !== 'undefined' &&
+    window.location.pathname.toLowerCase().startsWith(configuredBase.toLowerCase())
+      ? window.location.pathname.slice(0, configuredBase.length)
+      : configuredBase || '/';
 
   return (
     <ErrorBoundary>
